@@ -29,15 +29,27 @@ pool.connect((err, client) => {
     }
 });
 
-app.get("/", async (req, res) => {
+app.get("/fridge-items", async (req, res) => {
     try {
-        const result = await pool.query("SELECT * FROM fridge_item");
-        console.log(result.rows);
-        res.status(200).send(result.rows);
+        const data = await pool.query("SELECT * FROM fridge_item");
+        res.status(200).send(data.rows);
     } catch (err) {
         console.error(err);
         res.status(500).json({
             message: "Unable to connect to the database",
+            error: err.message,
+        });
+    }
+});
+
+app.get("/used-fridge-items", async (req, res) => {
+    try {
+        const data = await pool.query("SELECT * FROM used_fridge_item");
+        res.status(200).send(data.rows);
+    } catch (err) {
+        console.error("Failed to get used fridge items: ", err);
+        res.status(500).json({
+            message: "Unable to get used fridge items",
             error: err.message,
         });
     }
